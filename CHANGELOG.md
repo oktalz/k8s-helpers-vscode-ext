@@ -2,6 +2,11 @@
 
 All notable changes to the "k8s-helpers-ext" extension will be documented in this file.
 
+## 1.2.7
+
+- README: documents all commands, context/namespace/kubeconfig handling and the outputType setting
+- updated build tooling (TypeScript 6, ESLint 10) and added tests
+
 ## 1.2.6
 
 fixes for tab creation and k8s context saving

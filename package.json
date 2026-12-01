@@ -7,7 +7,7 @@
   },
   "publisher": "ZlatkoBratkovic",
   "license": "ISC",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "engines": {
     "vscode": "^1.104.0"
   },
@@ -652,7 +652,7 @@
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
     "eslint": "^10.16.0",
-    "typescript": "~5.9.3",
+    "typescript": "~6.0",
     "typescript-eslint": "^8.74.0"
   }
 }

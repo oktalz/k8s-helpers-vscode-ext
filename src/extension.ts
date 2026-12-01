@@ -7,14 +7,14 @@ import * as os from 'os';
 class K8sContentProvider implements vscode.TextDocumentContentProvider {
     private _onDidChange = new vscode.EventEmitter<vscode.Uri>();
     readonly onDidChange = this._onDidChange.event;
-    private _content: string = '';
+    private _content = '';
 
     update(uri: vscode.Uri, content: string) {
         this._content = content;
         this._onDidChange.fire(uri);
     }
 
-    provideTextDocumentContent(uri: vscode.Uri): string {
+    provideTextDocumentContent(): string {
         return this._content;
     }
 }
@@ -329,9 +329,9 @@ function setPermanentContext() {
     const configs = files.filter(file => file === 'config' || file.endsWith('.config'));
 
     const contextPromises = configs.map(config => {
-        return new Promise<KubeContextItem[]>((resolve, reject) => {
+        return new Promise<KubeContextItem[]>((resolve) => {
             const configPath = path.join(kubeDir, config);
-            exec(`kubectl config get-contexts -o name --kubeconfig="${configPath}"`, (error, stdout, stderr) => {
+            exec(`kubectl config get-contexts -o name --kubeconfig="${configPath}"`, (error, stdout) => {
                 if (error) {
                     resolve([]);
                     return;
@@ -359,7 +359,7 @@ function setPermanentContext() {
                 }
                 fs.writeFileSync(path.join(helperDir, '.env'), configPath);
 
-                exec(`kubectl config use-context "${context}" --kubeconfig="${configPath}"`, (error, stdout, stderr) => {
+                exec(`kubectl config use-context "${context}" --kubeconfig="${configPath}"`, (error) => {
                     if (error) {
                         vscode.window.showErrorMessage(`Failed to set context to ${context}.`);
                         return;
@@ -376,7 +376,7 @@ function getCurrentContext() {
     const kubeconfig = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf-8') : '';
     const kubeconfigEnv = kubeconfig ? `KUBECONFIG=${kubeconfig}` : '';
 
-    exec(`${kubeconfigEnv} kubectl config current-context`, (error, stdout, stderr) => {
+    exec(`${kubeconfigEnv} kubectl config current-context`, (error, stdout) => {
         if (error) {
             vscode.window.showErrorMessage('Failed to get current kubectl context.');
             return;
@@ -390,7 +390,7 @@ function getCurrentNamespace() {
     const kubeconfig = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf-8') : '';
     const kubeconfigEnv = kubeconfig ? `KUBECONFIG=${kubeconfig}` : '';
 
-    exec(`${kubeconfigEnv} kubectl config view --minify --output "jsonpath={..namespace}"`, (error, stdout, stderr) => {
+    exec(`${kubeconfigEnv} kubectl config view --minify --output "jsonpath={..namespace}"`, (error, stdout) => {
         if (error) {
             vscode.window.showErrorMessage('Failed to get current namespace.');
             return;
@@ -404,7 +404,7 @@ function setNamespace() {
     const kubeconfig = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf-8') : '';
     const kubeconfigEnv = kubeconfig ? `KUBECONFIG=${kubeconfig}` : '';
 
-    exec(`${kubeconfigEnv} kubectl get namespace -o name`, (error, stdout, stderr) => {
+    exec(`${kubeconfigEnv} kubectl get namespace -o name`, (error, stdout) => {
         if (error) {
             vscode.window.showErrorMessage('Failed to get namespaces.');
             return;
@@ -424,7 +424,7 @@ function setNamespace() {
             
         vscode.window.showQuickPick(namespaces, { placeHolder: 'Select a namespace to set' }).then(selectedNamespace => {
             if (selectedNamespace) {
-                exec(`${kubeconfigEnv} kubectl config set-context --current --namespace=${selectedNamespace}`, (error, stdout, stderr) => {
+                exec(`${kubeconfigEnv} kubectl config set-context --current --namespace=${selectedNamespace}`, (error) => {
                     if (error) {
                         vscode.window.showErrorMessage(`Failed to set namespace to ${selectedNamespace}.`);
                         return;
@@ -461,7 +461,7 @@ function createNamespace() {
     });
 }
 
-function executeKubectlGetCommand(resource: string, allNamespaces: boolean = false) {
+function executeKubectlGetCommand(resource: string, allNamespaces = false) {
     const config = vscode.workspace.getConfiguration('k8s-helpers-ext');
     const outputType = config.get('outputType');
 
@@ -538,7 +538,7 @@ function getResource() {
     const kubeconfig = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf-8') : '';
     const kubeconfigEnv = kubeconfig ? `KUBECONFIG=${kubeconfig}` : '';
 
-    exec(`${kubeconfigEnv} kubectl get namespace -o name`, (error, stdout, stderr) => {
+    exec(`${kubeconfigEnv} kubectl get namespace -o name`, (error, stdout) => {
         if (error) {
             vscode.window.showErrorMessage('Failed to get namespaces.');
             return;
@@ -558,7 +558,7 @@ function getResource() {
 
         vscode.window.showQuickPick(namespaces, { placeHolder: 'Select a namespace' }).then(selectedNamespace => {
             if (selectedNamespace) {
-                exec(`${kubeconfigEnv} kubectl api-resources --verbs=list --namespaced=true -o name`, (error, stdout, stderr) => {
+                exec(`${kubeconfigEnv} kubectl api-resources --verbs=list --namespaced=true -o name`, (error, stdout) => {
                     if (error) {
                         vscode.window.showErrorMessage('Failed to get resource types.');
                         return;
@@ -568,7 +568,7 @@ function getResource() {
 
                     const promises = resourceTypes.map(resourceType => {
                         return new Promise<string | null>((resolve) => {
-                            exec(`${kubeconfigEnv} kubectl get ${resourceType} -n ${selectedNamespace} -o name`, (error, stdout, stderr) => {
+                            exec(`${kubeconfigEnv} kubectl get ${resourceType} -n ${selectedNamespace} -o name`, (error, stdout) => {
                                 if (error || stdout.trim().length === 0) {
                                     resolve(null);
                                 } else {
@@ -588,7 +588,7 @@ function getResource() {
 
                         vscode.window.showQuickPick(availableResourceTypes, { placeHolder: 'Select a resource type' }).then(selectedResourceType => {
                             if (selectedResourceType) {
-                                exec(`${kubeconfigEnv} kubectl get ${selectedResourceType} -n ${selectedNamespace} -o name`, (error, stdout, stderr) => {
+                                exec(`${kubeconfigEnv} kubectl get ${selectedResourceType} -n ${selectedNamespace} -o name`, (error, stdout) => {
                                     if (error) {
                                         vscode.window.showErrorMessage(`Failed to get resources of type ${selectedResourceType}.`);
                                         return;
@@ -653,4 +653,6 @@ function clearKubeconfig() {
     }
 }
 
-export function deactivate() {}
+export function deactivate() {
+    // nothing to clean up: disposables are released via context.subscriptions
+}

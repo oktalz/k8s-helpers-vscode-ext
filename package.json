@@ -7,7 +7,7 @@
   },
   "publisher": "ZlatkoBratkovic",
   "license": "ISC",
-  "version": "1.2.7",
+  "version": "1.3.0",
   "engines": {
     "vscode": "^1.104.0"
   },
@@ -30,7 +30,35 @@
             "tab",
             "newTab",
             "outputChannel"
+          ],
+          "enumDescriptions": [
+            "Reuse a single output tab",
+            "Open every result in a new tab",
+            "Write to the Output panel"
           ]
+        },
+        "k8s-helpers-ext.kubectlPath": {
+          "type": "string",
+          "default": "kubectl",
+          "description": "kubectl executable: a name on PATH or a full path, e.g. C:\toolskubectl.exe."
+        },
+        "k8s-helpers-ext.hiddenNamespaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "kube-node-lease",
+            "kube-public",
+            "kube-system",
+            "local-path-storage"
+          ],
+          "description": "Namespaces left out of the namespace pickers (Set Namespace, Get Resource)."
+        },
+        "k8s-helpers-ext.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the current context and namespace in the status bar."
         }
       }
     },

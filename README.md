@@ -15,7 +15,7 @@ All commands are in the right-click menu of YAML files (editor and Explorer) and
 Run against the current or selected YAML file (`kubectl <command> -f <file>`):
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `k8s: Apply` | `kubectl apply -f` |
 | `k8s: Delete` | `kubectl delete -f` |
 | `k8s: Other` → `Describe` | `kubectl describe -f` |
@@ -25,7 +25,7 @@ Run against the current or selected YAML file (`kubectl <command> -f <file>`):
 ### Context, namespace and kubeconfig
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `k8s: Set Context` | Lists contexts from every kubeconfig in `~/.kube` (`config` and any `*.config` file) and switches to the one you pick |
 | `k8s: Current Context` | Shows the active context |
 | `k8s: Set Namespace` | Picks a namespace and sets it on the current context |
@@ -35,6 +35,10 @@ Run against the current or selected YAML file (`kubectl <command> -f <file>`):
 | `k8s: clear KUBECONFIG env` | Goes back to the default kubeconfig |
 
 The selected kubeconfig is saved in `~/.k8s-helper/.env`, so it is kept across VS Code restarts.
+
+### Status bar
+
+The status bar shows the current context and namespace, for example `dev-cluster / web`. Click it to switch context, namespace or kubeconfig. It updates when VS Code regains focus, so changes made with `kubectl` in a terminal show up too. Hide it with `k8s-helpers-ext.showStatusBar`.
 
 ### Cluster info
 
@@ -51,8 +55,11 @@ The selected kubeconfig is saved in `~/.k8s-helper/.env`, so it is kept across V
 ## Extension Settings
 
 | Setting | Default | Values |
-|---|---|---|
+| --- | --- | --- |
 | `k8s-helpers-ext.outputType` | `tab` | `tab`: reuse a single output tab<br>`newTab`: open every result in a new tab<br>`outputChannel`: write to the **Output** panel |
+| `k8s-helpers-ext.kubectlPath` | `kubectl` | kubectl executable, if it is not on `PATH` (e.g. `C:\tools\kubectl.exe`) |
+| `k8s-helpers-ext.hiddenNamespaces` | `kube-node-lease`, `kube-public`, `kube-system`, `local-path-storage` | Namespaces left out of the namespace pickers |
+| `k8s-helpers-ext.showStatusBar` | `true` | Show the current context and namespace in the status bar |
 
 `Apply` and `Delete` only show a notification on success; the full output is shown when a command fails.
 

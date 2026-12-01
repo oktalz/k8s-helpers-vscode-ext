@@ -2,6 +2,16 @@
 
 All notable changes to the "k8s-helpers-ext" extension will be documented in this file.
 
+## 1.3.0
+
+- fix: commands failed on Windows after selecting a context or kubeconfig
+- fix: Create Namespace validates the name; kubectl now runs without a shell
+- status bar shows the current context and namespace; click to switch
+- new settings: kubectlPath, hiddenNamespaces, showStatusBar
+- Get Resource is much faster (one kubectl call instead of one per resource type)
+- Output panel output goes to a single channel instead of a new one per command
+- large outputs (over 1 MB) no longer fail
+
 ## 1.2.7
 
 - README: documents all commands, context/namespace/kubeconfig handling and the outputType setting
